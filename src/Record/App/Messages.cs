@@ -19,10 +19,20 @@ namespace Record.App
         /// <summary>OK / キャンセルの確認。最前面に出す。OK なら true。</summary>
         public static bool Confirm(IntPtr owner, string text)
         {
+            var previous = NativeMethods.GetForegroundWindow();
             var result = NativeMethods.MessageBox(
                 owner, text, AppInfo.AppName,
                 NativeMethods.MB_OKCANCEL | NativeMethods.MB_ICONQUESTION | NativeMethods.MB_TOPMOST | NativeMethods.MB_SETFOREGROUND);
+            RestoreForeground(previous);
             return result == NativeMethods.IDOK;
+        }
+
+        /// <summary>ポップアップを閉じた後、元の作業ウィンドウに戻す（非表示のオーナーに残さない）。</summary>
+        private static void RestoreForeground(IntPtr previous)
+        {
+            if (previous == IntPtr.Zero || !NativeMethods.IsWindow(previous)) return;
+            if (NativeMethods.GetWindowProcessId(previous) == (uint)System.Diagnostics.Process.GetCurrentProcess().Id) return;
+            NativeMethods.SetForegroundWindow(previous);
         }
 
         public static void Warn(IntPtr owner, string text)

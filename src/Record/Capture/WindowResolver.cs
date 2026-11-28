@@ -34,8 +34,9 @@ namespace Record.Capture
             var name = TitleParser.Plain(title);
             var path = "";
             var officeDoc = OfficeApp.None;
+            var category = AppClassifier.Classify(w.ProcessName);
 
-            switch (AppClassifier.Classify(w.ProcessName))
+            switch (category)
             {
                 case AppCategory.Office:
                 {
@@ -84,7 +85,7 @@ namespace Record.Capture
 
             return new ResolvedWindow
             {
-                Item = ItemInfo.Create(app, name, path),
+                Item = category == AppCategory.Office ? ItemInfo.CreateOffice(app, name, path) : ItemInfo.Create(app, name, path),
                 Snapshot = w,
                 OfficeDocumentOf = officeDoc,
             };

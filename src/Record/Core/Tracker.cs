@@ -82,10 +82,20 @@ namespace Record.Core
                     break;
 
                 case EventType.Foreground:
-                    foreground = e.Item;
-                    EnsureSpan(e.Item, t, false);
+                {
+                    var item = e.Item;
+                    FileSpan open;
+                    if (item.Path.Length == 0 && openSpans.TryGetValue(item.Key, out open) && open.Item.Path.Length > 0)
+                    {
+                        // 同じ文書をパス付きで把握済みなら、そちらの情報を使う
+                        item = open.Item;
+                    }
+                    foreground = item;
+                    // Office 連携でパスまで確認できた文書は、前面だった時間が短くても「開いていた」とみなす
+                    EnsureSpan(item, t, IsConfirmedOfficeDocument(item));
                     Recompute(t);
                     break;
+                }
 
                 case EventType.Idle:
                     idle = true;
@@ -317,6 +327,11 @@ namespace Record.Core
                 dayVersions.TryGetValue(d, out v);
                 dayVersions[d] = v + 1;
             }
+        }
+
+        private static bool IsConfirmedOfficeDocument(ItemInfo item)
+        {
+            return item.Path.Length > 0 && item.Key.StartsWith("O|", StringComparison.Ordinal);
         }
 
         private static DateTime Max(DateTime a, DateTime b) => a > b ? a : b;

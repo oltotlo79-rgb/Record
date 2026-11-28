@@ -10,9 +10,13 @@ namespace Record.Capture
 
         private const string Separator = " - ";
 
-        private static readonly Regex TrailingBracket = new Regex(@"\s*[\[［(（](読み取り専用|互換モード|保護ビュー|Read-Only|Compatibility Mode|Protected View|更新|上書き禁止|共有|Shared)[\]］)）]\s*$", RegexOptions.IgnoreCase);
+        private const string Statuses = "読み取り専用|互換モード|保護ビュー|Read-Only|Compatibility Mode|Protected View|更新|上書き禁止|共有|Shared|保存済み|保存しました|自動保存済み|Saved|AutoSaved";
 
-        private static readonly Regex TrailingStatus = new Regex(@"\s*(-|•|・)\s*(保存済み|保存しました|自動保存済み|Saved|AutoSaved)\s*$", RegexOptions.IgnoreCase);
+        // 例: 「見積.xlsx [読み取り専用]」「a.txt (更新)」
+        private static readonly Regex TrailingBracket = new Regex(@"\s*[\[［(（](" + Statuses + @")[\]］)）]\s*$", RegexOptions.IgnoreCase);
+
+        // 例: 「見積.xlsx  -  読み取り専用」「見積 - 保存済み」「見積 • 保存しました」
+        private static readonly Regex TrailingStatus = new Regex(@"\s*(-|•|・)\s*(" + Statuses + @")\s*$", RegexOptions.IgnoreCase);
 
         private static readonly Regex RootedPath = new Regex(@"^([A-Za-z]:\\|\\\\[^\\]+\\)");
 

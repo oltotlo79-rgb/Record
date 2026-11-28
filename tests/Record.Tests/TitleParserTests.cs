@@ -11,6 +11,8 @@ namespace Record.Tests
         [InlineData("古い資料.doc [互換モード] - Word", "古い資料.doc")]
         [InlineData("提案 - コピー.pptx - PowerPoint", "提案 - コピー.pptx")]
         [InlineData("見積 - 保存済み - Excel", "見積")]
+        [InlineData("操作記録_oltot_2026-11.xlsx  -  読み取り専用 - Excel", "操作記録_oltot_2026-11.xlsx")]
+        [InlineData("古い資料.doc  -  互換モード - Word", "古い資料.doc")]
         [InlineData("Excel", "Excel")]
         [InlineData("", "(タイトルなし)")]
         public void Office_titles(string title, string expected)

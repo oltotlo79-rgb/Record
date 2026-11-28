@@ -5,24 +5,26 @@ using System.Windows.Forms;
 
 namespace Record.App
 {
-    /// <summary>通知領域のアイコンと右クリックメニュー。</summary>
+    /// <summary>通知領域のアイコンと右クリックメニュー（軽量な従来型メニューを使う）。</summary>
     internal sealed class TrayIcon : IDisposable
     {
         private readonly NotifyIcon notifyIcon;
-        private readonly ContextMenuStrip menu;
+        private readonly ContextMenu menu;
         private readonly Icon icon;
 
         public TrayIcon()
         {
             icon = LoadIcon();
-            menu = new ContextMenuStrip();
-            menu.Items.Add("記録を停止", null, (s, e) => StopRequested?.Invoke(this, EventArgs.Empty));
-            menu.Items.Add("記録ファイルを開く", null, (s, e) => OpenFileRequested?.Invoke(this, EventArgs.Empty));
+            menu = new ContextMenu(new[]
+            {
+                new MenuItem("記録を停止", (s, e) => StopRequested?.Invoke(this, EventArgs.Empty)),
+                new MenuItem("記録ファイルを開く", (s, e) => OpenFileRequested?.Invoke(this, EventArgs.Empty)),
+            });
             notifyIcon = new NotifyIcon
             {
                 Icon = icon,
                 Text = AppInfo.AppName,
-                ContextMenuStrip = menu,
+                ContextMenu = menu,
                 Visible = false,
             };
         }

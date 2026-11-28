@@ -74,7 +74,7 @@ namespace Record.Capture
                     WindowResolver.SplitFullName(fullName, out name, out path);
                     if (path.Length == 0) continue; // 未保存の文書は対象外
                     var appName = OfficeAppName(app, pid);
-                    var item = ItemInfo.Create(appName, name, path);
+                    var item = ItemInfo.CreateOffice(appName, name, path);
                     openKeys.Add(item.Key);
                     Tracked existing;
                     if (!tracked.TryGetValue(item.Key, out existing))
@@ -84,7 +84,10 @@ namespace Record.Capture
                     }
                     else if (existing.OfficeApp == OfficeApp.None)
                     {
+                        // タイトルだけで追跡していた文書のパスが分かった: 以後は文書一覧で開閉を判定する
                         existing.OfficeApp = app;
+                        existing.Item = item;
+                        events.Add(RecordEvent.Open(now, item));
                     }
                 }
 

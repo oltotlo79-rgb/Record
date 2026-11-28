@@ -40,7 +40,7 @@ namespace Record.Excel
                 w.AddRow(
                     TimeOfDay(f.Start, date),
                     f.IsOpen ? Cell.Text("（開いている）") : TimeOfDay(f.End, date),
-                    Duration(f.OpenDuration),
+                    DurationBetween(f.Start, f.End),
                     Duration(f.Active),
                     Cell.Text(f.App),
                     Cell.Text(f.Name),
@@ -57,7 +57,7 @@ namespace Record.Excel
                 w.AddRow(
                     TimeOfDay(t.Start, date),
                     TimeOfDay(t.End, date),
-                    t.IsPoint ? Cell.Empty : Duration(t.End - t.Start),
+                    t.IsPoint ? Cell.Empty : DurationBetween(t.Start, t.End),
                     Cell.Text(t.Kind),
                     Cell.Text(t.App),
                     Cell.Text(t.Name),
@@ -70,11 +70,22 @@ namespace Record.Excel
 
         private static Cell Header(string text) => Cell.Text(text, CellStyle.Header);
 
-        /// <summary>シートの日付の0時からの経過日数（24:00 は 1.0）。表示は [hh]:mm:ss。</summary>
+        /// <summary>シートの日付の0時からの経過日数（24:00 は 1.0）。秒未満は切り捨て。表示は [hh]:mm:ss。</summary>
         private static Cell TimeOfDay(DateTime time, DateTime date)
         {
-            var seconds = Math.Round((time - date).TotalSeconds);
-            return Cell.Number(seconds / 86400.0, CellStyle.Time);
+            return Cell.Number(WholeSeconds(time, date) / 86400.0, CellStyle.Time);
+        }
+
+        /// <summary>表示上の開始・終了（秒単位）の差。表の「終了−開始」と一致させる。</summary>
+        private static Cell DurationBetween(DateTime start, DateTime end)
+        {
+            var seconds = Math.Max(0, WholeSeconds(end, start.Date) - WholeSeconds(start, start.Date));
+            return Cell.Number(seconds / 86400.0, CellStyle.Duration);
+        }
+
+        private static double WholeSeconds(DateTime time, DateTime date)
+        {
+            return Math.Floor((time - date).TotalSeconds);
         }
 
         private static Cell Duration(TimeSpan span)

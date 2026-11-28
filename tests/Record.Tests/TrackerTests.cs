@@ -177,6 +177,29 @@ namespace Record.Tests
         }
 
         [Fact]
+        public void Office_document_with_path_and_title_only_share_one_span()
+        {
+            var t = Started(T(9, 0));
+            t.Apply(RecordEvent.Foreground(T(9, 0), ItemInfo.CreateOffice("Microsoft Excel", "見積", "")));
+            t.Apply(RecordEvent.Open(T(9, 1), ItemInfo.CreateOffice("Microsoft Excel", "見積.xlsx", @"C:\d\見積.xlsx")));
+            t.Apply(RecordEvent.Foreground(T(9, 2), Item("memo.txt")));
+            t.Apply(RecordEvent.Foreground(T(9, 3), ItemInfo.CreateOffice("Microsoft Excel", "見積", "")));
+
+            var excel = t.Spans.Single(s => s.Item.App == "Microsoft Excel");
+            Assert.True(excel.FromOffice);
+            Assert.Equal(@"C:\d\見積.xlsx", excel.Item.Path);
+            Assert.Equal(@"C:\d\見積.xlsx", t.CurrentSegment.Item.Path);
+        }
+
+        [Fact]
+        public void Confirmed_office_document_from_foreground_counts_as_open()
+        {
+            var t = Started(T(9, 0));
+            t.Apply(RecordEvent.Foreground(T(9, 0), ItemInfo.CreateOffice("Microsoft Excel", "a.xlsx", @"C:\d\a.xlsx")));
+            Assert.True(t.Spans.Single().FromOffice);
+        }
+
+        [Fact]
         public void Stop_closes_open_spans()
         {
             var t = Started(T(9, 0));

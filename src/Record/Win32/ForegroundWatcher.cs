@@ -12,6 +12,8 @@ namespace Record.Win32
     {
         private const int TitleDebounceMs = 500;
 
+        private static readonly uint OwnProcessId = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+
         // ネイティブ側から呼ばれるデリゲートは GC されないようにフィールドで保持する
         private readonly NativeMethods.WinEventDelegate foregroundProc;
         private readonly NativeMethods.WinEventDelegate nameChangeProc;
@@ -96,6 +98,8 @@ namespace Record.Win32
         private void Report(IntPtr hwnd, DateTime time, bool force)
         {
             if (hwnd == IntPtr.Zero) return;
+            // 自分のウィンドウ（ポップアップやそのオーナー）は記録しない
+            if (NativeMethods.GetWindowProcessId(hwnd) == OwnProcessId) return;
             currentHwnd = hwnd;
             RehookNameChange(hwnd);
 

@@ -69,6 +69,32 @@ namespace Record.Core
             return new ItemInfo(MakeKey(app, name, path), app, name, path);
         }
 
+        private static readonly string[] OfficeExtensions =
+        {
+            ".xlsx", ".xlsm", ".xlsb", ".xls", ".xltx", ".xltm", ".csv",
+            ".docx", ".docm", ".doc", ".dotx", ".rtf",
+            ".pptx", ".pptm", ".ppt", ".ppsx", ".potx",
+        };
+
+        /// <summary>
+        /// Office 文書の項目を作る。キーは「アプリ名＋拡張子を除いたファイル名」とし、
+        /// ウィンドウタイトルからしか名前が取れない場合（Office 連携がまだ使えない起動直後など）と、
+        /// Office 連携でパスが取れた場合とで同じ項目になるようにする。
+        /// </summary>
+        public static ItemInfo CreateOffice(string app, string name, string path)
+        {
+            var baseName = name ?? "";
+            foreach (var ext in OfficeExtensions)
+            {
+                if (baseName.Length > ext.Length && baseName.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
+                {
+                    baseName = baseName.Substring(0, baseName.Length - ext.Length);
+                    break;
+                }
+            }
+            return new ItemInfo("O|" + (app ?? "") + "|" + baseName.ToLowerInvariant(), app, name, path);
+        }
+
         public static ItemInfo KeyOnly(string key)
         {
             return new ItemInfo(key, "", "", "");
