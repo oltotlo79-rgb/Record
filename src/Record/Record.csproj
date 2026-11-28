@@ -14,7 +14,7 @@
     <Description>操作記録</Description>
     <Company></Company>
     <Copyright></Copyright>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <DebugType>embedded</DebugType>

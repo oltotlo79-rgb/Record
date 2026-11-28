@@ -99,7 +99,7 @@ namespace Record.App
             var officeProbe = new OfficeProbe(com);
             var appNames = new AppNameResolver(com);
             resolver = new WindowResolver(officeProbe, new ExplorerProbe(com), appNames);
-            openItems = new OpenItemMonitor(officeProbe, appNames);
+            openItems = new OpenItemMonitor(officeProbe, appNames, resolver);
             pipeline.Post(() => InitializeStore(now));
 
             tray = new TrayIcon();
@@ -304,6 +304,12 @@ namespace Record.App
 
             Apply(RecordEvent.Simple(now, EventType.Start));
             journal.FlushToDisk();
+
+            // 記録開始の時点で全モニターに開いているウィンドウ・Office 文書を、開始時刻から「開いていた」として記録する
+            foreach (var e in openItems.Check(now))
+            {
+                Apply(e);
+            }
             Export(now, true);
         }
 

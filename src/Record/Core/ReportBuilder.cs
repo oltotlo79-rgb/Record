@@ -62,7 +62,7 @@ namespace Record.Core
             }
 
             var keptSpans = mergedSpans
-                .Where(s => s.FromOffice || ActiveOverlap(activeByKey, s.Item.Key, s.Start, s.End ?? now) >= AbsorbThreshold)
+                .Where(s => s.ConfirmedOpen || ActiveOverlap(activeByKey, s.Item.Key, s.Start, s.End ?? now) >= AbsorbThreshold)
                 .ToList();
 
             foreach (var day in dayList)
@@ -191,7 +191,7 @@ namespace Record.Core
         {
             var selected = spans
                 .Where(s => s.Start < to && (s.End ?? now) >= from)
-                .Select(s => new Span { Item = s.Item, Start = s.Start, End = s.End, FromOffice = s.FromOffice })
+                .Select(s => new Span { Item = s.Item, Start = s.Start, End = s.End, ConfirmedOpen = s.ConfirmedOpen })
                 .ToList();
 
             var result = new List<Span>();
@@ -203,7 +203,7 @@ namespace Record.Core
                     if (current != null && current.End.HasValue && s.Start - current.End.Value <= ReopenMergeGap)
                     {
                         current.End = s.End.HasValue && s.End.Value < current.End.Value ? current.End : s.End;
-                        current.FromOffice |= s.FromOffice;
+                        current.ConfirmedOpen |= s.ConfirmedOpen;
                         if (current.Item.Path.Length == 0 && s.Item.Path.Length > 0) current.Item = s.Item;
                         continue;
                     }
@@ -245,7 +245,7 @@ namespace Record.Core
             public ItemInfo Item;
             public DateTime Start;
             public DateTime? End;
-            public bool FromOffice;
+            public bool ConfirmedOpen;
         }
     }
 }

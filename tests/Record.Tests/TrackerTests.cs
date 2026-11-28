@@ -168,11 +168,11 @@ namespace Record.Tests
 
             Assert.Equal(2, t.Spans.Count);
             var book = t.Spans.Single(s => s.Item.Name == "book.xlsx");
-            Assert.True(book.FromOffice);
+            Assert.True(book.ConfirmedOpen);
             Assert.Equal(T(9, 0), book.Start);
             Assert.Equal(T(9, 30), book.End);
             var memo = t.Spans.Single(s => s.Item.Name == "memo.txt");
-            Assert.False(memo.FromOffice);
+            Assert.False(memo.ConfirmedOpen);
             Assert.Null(memo.End);
         }
 
@@ -186,7 +186,7 @@ namespace Record.Tests
             t.Apply(RecordEvent.Foreground(T(9, 3), ItemInfo.CreateOffice("Microsoft Excel", "見積", "")));
 
             var excel = t.Spans.Single(s => s.Item.App == "Microsoft Excel");
-            Assert.True(excel.FromOffice);
+            Assert.True(excel.ConfirmedOpen);
             Assert.Equal(@"C:\d\見積.xlsx", excel.Item.Path);
             Assert.Equal(@"C:\d\見積.xlsx", t.CurrentSegment.Item.Path);
         }
@@ -196,7 +196,7 @@ namespace Record.Tests
         {
             var t = Started(T(9, 0));
             t.Apply(RecordEvent.Foreground(T(9, 0), ItemInfo.CreateOffice("Microsoft Excel", "a.xlsx", @"C:\d\a.xlsx")));
-            Assert.True(t.Spans.Single().FromOffice);
+            Assert.True(t.Spans.Single().ConfirmedOpen);
         }
 
         [Fact]

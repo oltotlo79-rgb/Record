@@ -266,16 +266,16 @@ namespace Record.Core
             Touch(at, at);
         }
 
-        private void EnsureSpan(ItemInfo item, DateTime t, bool fromOffice)
+        private void EnsureSpan(ItemInfo item, DateTime t, bool confirmedOpen)
         {
             FileSpan span;
             if (openSpans.TryGetValue(item.Key, out span))
             {
-                if (fromOffice) span.FromOffice = true;
+                if (confirmedOpen) span.ConfirmedOpen = true;
                 if (span.Item.Path.Length == 0 && item.Path.Length > 0) span.Item = item;
                 return;
             }
-            span = new FileSpan(item, t, null, fromOffice);
+            span = new FileSpan(item, t, null, confirmedOpen);
             openSpans[item.Key] = span;
             spans.Add(span);
             Touch(t, t);

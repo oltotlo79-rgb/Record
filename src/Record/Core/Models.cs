@@ -91,12 +91,12 @@ namespace Record.Core
     /// <summary>ファイル（ウィンドウ）を開いていた期間。End が null なら開いている。</summary>
     internal sealed class FileSpan
     {
-        public FileSpan(ItemInfo item, DateTime start, DateTime? end, bool fromOffice)
+        public FileSpan(ItemInfo item, DateTime start, DateTime? end, bool confirmedOpen)
         {
             Item = item;
             Start = start;
             End = end;
-            FromOffice = fromOffice;
+            ConfirmedOpen = confirmedOpen;
         }
 
         public ItemInfo Item { get; set; }
@@ -105,8 +105,11 @@ namespace Record.Core
 
         public DateTime? End { get; set; }
 
-        /// <summary>Officeの文書一覧で検知された期間か（前面になっていなくても載せる）。</summary>
-        public bool FromOffice { get; set; }
+        /// <summary>
+        /// 開いていることを確認できた期間か（Office の文書一覧、または全モニターのウィンドウ一覧で検知）。
+        /// 確認できたものは、前面だった時間が短くてもファイル別の表に載せる。
+        /// </summary>
+        public bool ConfirmedOpen { get; set; }
     }
 
     /// <summary>時点の記録。</summary>

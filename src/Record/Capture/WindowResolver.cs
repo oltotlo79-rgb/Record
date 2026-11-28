@@ -29,7 +29,12 @@ namespace Record.Capture
             this.appNames = appNames;
         }
 
-        public ResolvedWindow Resolve(WindowSnapshot w)
+        /// <param name="w">ウィンドウの情報。</param>
+        /// <param name="foreground">
+        /// 前面のウィンドウか。前面でない Office のウィンドウは、Office 連携のアクティブ文書と一致しないため
+        /// タイトルから名前を取る（パスは Office の文書一覧の確認で補われる）。
+        /// </param>
+        public ResolvedWindow Resolve(WindowSnapshot w, bool foreground = true)
         {
             var app = appNames.Resolve(w);
             var title = w.Title ?? "";
@@ -43,7 +48,7 @@ namespace Record.Capture
                 case AppCategory.Office:
                 {
                     var officeApp = AppClassifier.OfficeAppOf(w.ProcessName);
-                    var fullName = office.GetActiveDocument(officeApp);
+                    var fullName = foreground ? office.GetActiveDocument(officeApp) : null;
                     if (!string.IsNullOrEmpty(fullName) && TitleMatches(fullName, title))
                     {
                         SplitFullName(fullName, out name, out path);
