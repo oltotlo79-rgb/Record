@@ -20,16 +20,18 @@ namespace Record.Capture
     {
         private readonly OfficeProbe office;
         private readonly ExplorerProbe explorer;
+        private readonly AppNameResolver appNames;
 
-        public WindowResolver(OfficeProbe office, ExplorerProbe explorer)
+        public WindowResolver(OfficeProbe office, ExplorerProbe explorer, AppNameResolver appNames)
         {
             this.office = office;
             this.explorer = explorer;
+            this.appNames = appNames;
         }
 
         public ResolvedWindow Resolve(WindowSnapshot w)
         {
-            var app = ProcessInfo.GetDisplayName(w.ImagePath, w.ProcessName);
+            var app = appNames.Resolve(w);
             var title = w.Title ?? "";
             var name = TitleParser.Plain(title);
             var path = "";

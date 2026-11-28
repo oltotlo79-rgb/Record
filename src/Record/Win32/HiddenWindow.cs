@@ -16,9 +16,9 @@ namespace Record.Win32
 
         public static readonly int StopRequestMessage = NativeMethods.RegisterWindowMessage("Record.ShowStopConfirm.v1");
 
+        private readonly LidStateFilter lidFilter = new LidStateFilter();
         private IntPtr lidNotification = IntPtr.Zero;
         private bool sessionRegistered;
-        private bool lidInitialReceived;
 
         public HiddenWindow()
         {
@@ -65,7 +65,7 @@ namespace Record.Win32
             if (lidNotification == IntPtr.Zero)
             {
                 var guid = NativeMethods.GUID_LIDSWITCH_STATE_CHANGE;
-                lidInitialReceived = false;
+                lidFilter.Reset(DateTime.Now);
                 lidNotification = NativeMethods.RegisterPowerSettingNotification(Handle, ref guid, NativeMethods.DEVICE_NOTIFY_WINDOW_HANDLE);
             }
         }
@@ -153,13 +153,11 @@ namespace Record.Win32
                     if (m.LParam == IntPtr.Zero) break;
                     var setting = (NativeMethods.POWERBROADCAST_SETTING)Marshal.PtrToStructure(m.LParam, typeof(NativeMethods.POWERBROADCAST_SETTING));
                     if (setting.PowerSetting != NativeMethods.GUID_LIDSWITCH_STATE_CHANGE) break;
-                    if (!lidInitialReceived)
+                    var open = setting.Data != 0;
+                    if (lidFilter.ShouldReport(open, DateTime.Now))
                     {
-                        // 登録直後に現在の状態が1回届くので、開閉の記録にはしない
-                        lidInitialReceived = true;
-                        break;
+                        LidChanged?.Invoke(this, open);
                     }
-                    LidChanged?.Invoke(this, setting.Data != 0);
                     break;
             }
         }

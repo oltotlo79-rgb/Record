@@ -97,8 +97,9 @@ namespace Record.App
             pipeline = new EventPipeline(ex => ErrorLog.Write("Pipeline", ex));
             com = new ComExecutor();
             var officeProbe = new OfficeProbe(com);
-            resolver = new WindowResolver(officeProbe, new ExplorerProbe(com));
-            openItems = new OpenItemMonitor(officeProbe);
+            var appNames = new AppNameResolver(com);
+            resolver = new WindowResolver(officeProbe, new ExplorerProbe(com), appNames);
+            openItems = new OpenItemMonitor(officeProbe, appNames);
             pipeline.Post(() => InitializeStore(now));
 
             tray = new TrayIcon();

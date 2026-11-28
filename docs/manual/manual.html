@@ -14,7 +14,7 @@
       color: #6b7280;
     }
     @bottom-right {
-      content: "操作記録 使用書・取扱手順書 v1.0";
+      content: "操作記録 使用書・取扱手順書 v1.1";
       font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
       font-size: 7.5pt;
       color: #9ca3af;
@@ -255,8 +255,8 @@
     </p>
   </div>
   <table class="cover-meta">
-    <tr><th>対象</th><td>操作記録 v1.0.0（Record.exe）</td></tr>
-    <tr><th>文書版数</th><td>1.0</td></tr>
+    <tr><th>対象</th><td>操作記録 v1.0.1（Record.exe）</td></tr>
+    <tr><th>文書版数</th><td>1.1</td></tr>
     <tr><th>発行日</th><td>2026年11月28日</td></tr>
     <tr><th>社内の問合せ先</th><td><span class="fill">&nbsp;</span></td></tr>
   </table>
@@ -376,7 +376,7 @@
     <tr><td>PDF ビューア（Acrobat 等）</td><td>ファイル名</td></tr>
     <tr><td>メモ帳・VS Code・サクラエディタ</td><td>ファイル名（タイトルにパスが出る場合はパスも）</td></tr>
     <tr><td>Chrome・Edge・Firefox</td><td>ページタイトル（PDF を開いている場合はファイル名）</td></tr>
-    <tr><td>上記以外のアプリ</td><td>アプリ名とウィンドウタイトル</td></tr>
+    <tr><td>上記以外のアプリ</td><td>アプリ名とウィンドウタイトル（ストアアプリはスタートメニューに表示される名前。例：電卓）</td></tr>
   </table>
 </section>
 
@@ -431,7 +431,6 @@
     <tr><td>終了時刻の誤差</td><td>ファイルを閉じた時刻は1分ごとの確認で判定するため、最大1分の誤差があります。</td></tr>
     <tr><td>タブの切り替え</td><td>ブラウザやエディタでタブを切り替えると、元のタブ（ページ）は「閉じた」とみなします。</td></tr>
     <tr><td>フルパスが取れない場合</td><td>Office 以外のアプリはファイル名のみの場合があります。Office も起動直後や応答がないときはファイル名のみになり、後でパスを補います。</td></tr>
-    <tr><td>ストアアプリ</td><td>設定・電卓などはアプリ名が「Application Frame Host」等になる場合があります（タイトルは記録されます）。</td></tr>
     <tr><td>状態の区別</td><td>スリープと休止状態、シャットダウンと再起動は Windows の仕組み上区別できないため、それぞれまとめて記録します。</td></tr>
     <tr><td>記録の書き換え</td><td>読み取り専用は誤操作の防止が目的です。属性を外せば書き換えはできますが、次の更新（1分後）でアプリ内部の記録から作り直されます。</td></tr>
     <tr><td>OneDrive</td><td>デスクトップが OneDrive と同期している場合、記録ファイルもクラウドに同期されます。同期中は一時的に書き込めないことがありますが、次の1分で再試行されます。</td></tr>

@@ -16,12 +16,14 @@ namespace Record.Capture
         private static readonly OfficeApp[] OfficeApps = { OfficeApp.Excel, OfficeApp.Word, OfficeApp.PowerPoint };
 
         private readonly OfficeProbe office;
+        private readonly AppNameResolver appNames;
         private readonly Dictionary<string, Tracked> tracked = new Dictionary<string, Tracked>();
         private readonly Dictionary<OfficeApp, string> officeAppNames = new Dictionary<OfficeApp, string>();
 
-        public OpenItemMonitor(OfficeProbe office)
+        public OpenItemMonitor(OfficeProbe office, AppNameResolver appNames)
         {
             this.office = office;
+            this.appNames = appNames;
         }
 
         /// <summary>前面になった項目を追跡に加える（または更新する）。</summary>
@@ -119,8 +121,7 @@ namespace Record.Capture
         {
             string name;
             if (officeAppNames.TryGetValue(app, out name)) return name;
-            var image = ProcessInfo.GetImagePath((uint)pid);
-            name = ProcessInfo.GetDisplayName(image, AppClassifier.ProcessNameOf(app) + ".exe");
+            name = appNames.ResolveProcess((uint)pid, AppClassifier.ProcessNameOf(app) + ".exe");
             officeAppNames[app] = name;
             return name;
         }
