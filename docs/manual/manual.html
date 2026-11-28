@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>操作記録（Record.exe）使用書・取扱手順書</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 17mm 20mm 17mm;
+    @bottom-center {
+      content: counter(page) " / " counter(pages);
+      font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 8.5pt;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "操作記録 使用書・取扱手順書 v1.0";
+      font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 7.5pt;
+      color: #9ca3af;
+    }
+  }
+  @page :first {
+    @bottom-center { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  :root {
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #d7dde5;
+    --navy: #2f4f6f;
+    --navy-soft: #e8eef4;
+    --red: #eb4034;
+    --warn-bg: #fff6e5;
+    --warn-line: #f0b44c;
+    --note-bg: #eef5ff;
+    --note-line: #6a9fd8;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  h1, h2, h3 { line-height: 1.4; break-after: avoid; }
+  h2 {
+    font-size: 15pt;
+    margin: 0 0 4mm;
+    padding: 0 0 2mm 0;
+    border-bottom: 2px solid var(--navy);
+    color: var(--navy);
+  }
+  h2 .num { color: var(--red); margin-right: 0.4em; }
+  h3 {
+    font-size: 11.5pt;
+    margin: 6mm 0 2mm;
+    padding-left: 3mm;
+    border-left: 4px solid var(--navy);
+  }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code, .mono {
+    font-family: "BIZ UDGothic", "MS Gothic", monospace;
+    font-size: 9.2pt;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 3px;
+    padding: 0 3px;
+    overflow-wrap: anywhere;
+  }
+  strong { color: #111827; }
+
+  section { break-before: page; }
+  .keep { break-inside: avoid; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1mm 0 4mm;
+    font-size: 9.4pt;
+    line-height: 1.55;
+  }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; vertical-align: top; text-align: left; }
+  th { background: var(--navy-soft); color: var(--navy); font-weight: bold; }
+  td.c, th.c { text-align: center; }
+  tr { break-inside: avoid; }
+
+  .box { border-radius: 4px; padding: 2.5mm 3.5mm; margin: 2mm 0 4mm; break-inside: avoid; font-size: 9.6pt; }
+  .box .label { font-weight: bold; display: block; margin-bottom: 0.5mm; }
+  .warn { background: var(--warn-bg); border-left: 4px solid var(--warn-line); }
+  .warn .label { color: #9a5b00; }
+  .note { background: var(--note-bg); border-left: 4px solid var(--note-line); }
+  .note .label { color: #1d4f8a; }
+
+  /* ---- 表紙 ---- */
+  .cover {
+    height: 257mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-top { padding-top: 40mm; }
+  .cover .kicker { color: var(--muted); font-size: 11pt; letter-spacing: 0.1em; }
+  .cover h1 { font-size: 30pt; margin: 4mm 0 2mm; color: var(--navy); }
+  .cover .sub { font-size: 16pt; margin: 0 0 12mm; }
+  .cover .icon { width: 30mm; height: 30mm; }
+  .cover-meta { width: 95mm; font-size: 10pt; }
+  .cover-meta td, .cover-meta th { padding: 1.4mm 2.5mm; }
+  .cover-meta th { width: 30mm; }
+  .fill { display: inline-block; min-width: 50mm; height: 1.2em; border-bottom: 1px solid #9ca3af; vertical-align: bottom; }
+
+  /* ---- 目次 ---- */
+  .toc h2 { margin-bottom: 6mm; }
+  .toc .part { font-weight: bold; color: var(--navy); margin: 5mm 0 1.5mm; font-size: 11pt; }
+  .toc ol { list-style: none; padding-left: 0; margin: 0; }
+  .toc li { padding: 1.2mm 0 1.2mm 4mm; border-bottom: 1px dotted #cbd5e1; margin: 0; }
+  .toc li span { color: var(--red); display: inline-block; width: 12mm; }
+
+  .part-title {
+    background: var(--navy);
+    color: #fff;
+    padding: 4mm 5mm;
+    border-radius: 4px;
+    margin-bottom: 6mm;
+  }
+  .part-title .p { font-size: 9.5pt; opacity: 0.8; letter-spacing: 0.15em; }
+  .part-title .t { font-size: 17pt; font-weight: bold; }
+  .part-title .d { font-size: 9.5pt; opacity: 0.9; margin-top: 1mm; }
+
+  /* ---- 手順 ---- */
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 2mm 0 4mm; }
+  .steps > li {
+    position: relative;
+    padding: 0 0 3mm 12mm;
+    margin: 0;
+    break-inside: avoid;
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.3mm;
+    width: 7.5mm;
+    height: 7.5mm;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-weight: bold;
+    font-size: 10pt;
+    line-height: 7.5mm;
+    text-align: center;
+  }
+  .steps > li > .st { font-weight: bold; display: block; }
+
+  /* ---- 画面イメージ ---- */
+  .figure { margin: 2mm 0 5mm; break-inside: avoid; }
+  .figure .cap { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+  .dialog {
+    width: 112mm;
+    border: 1px solid #9aa4b2;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    font-family: "Yu Gothic UI", "Meiryo UI", sans-serif;
+    font-size: 9pt;
+    overflow: hidden;
+  }
+  .dialog .bar { padding: 2mm 3mm; font-size: 8.5pt; display: flex; justify-content: space-between; }
+  .dialog .bar .x { color: #6b7280; }
+  .dialog .body { display: flex; gap: 3.5mm; padding: 3mm 5mm 4mm; line-height: 1.6; }
+  .dialog .qicon {
+    flex: 0 0 8mm; height: 8mm; border-radius: 50%;
+    background: #1f6fd1; color: #fff; font-weight: bold; text-align: center; line-height: 8mm; font-size: 12pt;
+  }
+  .dialog .qicon.warn { background: #f2b600; color: #222; border-radius: 2px; clip-path: polygon(50% 0, 100% 100%, 0 100%); line-height: 9.5mm; font-size: 10pt; }
+  .dialog .foot { background: #f0f0f0; padding: 2.5mm 4mm; text-align: right; }
+  .dialog .btn {
+    display: inline-block; min-width: 18mm; text-align: center;
+    border: 1px solid #adadad; background: #e1e1e1; border-radius: 2px; padding: 0.8mm 3mm; margin-left: 2mm;
+  }
+  .dialog .btn.primary { border-color: #0078d4; background: #e5f1fb; }
+
+  .tray { display: flex; gap: 8mm; align-items: flex-start; flex-wrap: wrap; padding-top: 10mm; }
+  .taskbar {
+    width: 80mm; height: 11mm; background: #e9edf2; border: 1px solid #c7ced8; border-radius: 3px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 3mm; padding-right: 3mm;
+    font-family: "Yu Gothic UI", sans-serif; font-size: 8.5pt; position: relative;
+  }
+  .taskbar .caret { color: #4b5563; }
+  .taskbar .clock { text-align: right; line-height: 1.2; font-size: 7.5pt; }
+  .tip {
+    position: absolute; right: 18mm; top: -9mm; background: #fff; border: 1px solid #9aa4b2;
+    padding: 0.8mm 2.5mm; font-size: 8pt; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .menu {
+    width: 46mm; background: #fff; border: 1px solid #9aa4b2; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    font-family: "Yu Gothic UI", sans-serif; font-size: 9pt; padding: 1mm 0;
+  }
+  .menu div { padding: 1.3mm 4mm; }
+  .menu div.hl { background: #cce4f7; }
+
+  .sheet { font-family: "Yu Gothic UI", "Meiryo UI", sans-serif; font-size: 7.6pt; line-height: 1.35; margin: 0; }
+  .sheet td, .sheet th { padding: 0.8mm 1.4mm; border-color: #d4d4d4; white-space: nowrap; }
+  .sheet .t1 { font-size: 10pt; font-weight: bold; border: none; padding-top: 1mm; }
+  .sheet .info { border: none; color: #333; }
+  .sheet .sec { font-weight: bold; border: none; padding-top: 2mm; }
+  .sheet .hd th { background: #2f4f6f; color: #fff; }
+  .sheet .blank td { border: none; height: 2mm; padding: 0; }
+  .sheet .rowno { background: #f3f3f3; color: #777; text-align: center; width: 5mm; }
+  .sheet .tabs td { border: none; padding-top: 1.5mm; }
+  .sheet .tab { display: inline-block; border: 1px solid #c9c9c9; border-top: none; padding: 0.4mm 3mm; margin-right: 1mm; background: #f5f5f5; }
+  .sheet .tab.on { background: #fff; color: #217346; font-weight: bold; border-bottom: 2px solid #217346; }
+
+  .flow { display: flex; align-items: center; gap: 2mm; flex-wrap: nowrap; margin: 2mm 0 4mm; break-inside: avoid; }
+  .flow .n {
+    border: 1.5px solid var(--navy); border-radius: 4px; padding: 1.5mm 2.5mm; font-size: 8.8pt; text-align: center;
+    background: #fff; line-height: 1.4;
+  }
+  .flow .n.on { background: var(--navy); color: #fff; }
+  .flow .a { color: var(--navy); font-size: 8pt; text-align: center; line-height: 1.2; }
+  .flow .a b { display: block; font-size: 12pt; }
+
+  .qa { break-inside: avoid; margin-bottom: 3.5mm; }
+  .qa .q { font-weight: bold; color: var(--navy); }
+  .qa .q::before { content: "Q. "; color: var(--red); }
+  .qa .a { padding-left: 5.5mm; }
+
+  .sign { width: 100%; margin-top: 3mm; }
+  .sign td { height: 11mm; }
+</style>
+</head>
+<body>
+
+<!-- ======================== 表紙 ======================== -->
+<div class="cover">
+  <div class="cover-top">
+    <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="1" y="1" width="62" height="62" rx="13" fill="#263248"/>
+      <circle cx="32" cy="32" r="18" fill="#eb4034"/>
+    </svg>
+    <div class="kicker">Windows 用 操作記録アプリ</div>
+    <h1>操作記録（Record.exe）</h1>
+    <div class="sub">使用書・取扱手順書</div>
+    <p style="max-width:140mm; color:#374151;">
+      このPCで「どのファイルを何時から何時まで開いていたか」「実際に操作していた時間」「スリープ・画面ロック・シャットダウンの時刻」を自動で記録し、デスクトップの Excel ファイルに日付ごとのシートで出力するアプリの説明書です。
+      第1部でアプリの内容を、第2部で導入から使用をやめるまでの手順を説明します。
+    </p>
+  </div>
+  <table class="cover-meta">
+    <tr><th>対象</th><td>操作記録 v1.0.0（Record.exe）</td></tr>
+    <tr><th>文書版数</th><td>1.0</td></tr>
+    <tr><th>発行日</th><td>2026年11月28日</td></tr>
+    <tr><th>社内の問合せ先</th><td><span class="fill">&nbsp;</span></td></tr>
+  </table>
+</div>
+
+<!-- ======================== 目次 ======================== -->
+<section class="toc">
+  <h2>目次</h2>
+  <div class="part">第1部　使用書（アプリの説明）</div>
+  <ol>
+    <li><span>1</span>概要</li>
+    <li><span>2</span>動作環境</li>
+    <li><span>3</span>記録する内容・記録しない内容</li>
+    <li><span>4</span>記録のしくみと用語</li>
+    <li><span>5</span>出力される Excel ファイル</li>
+    <li><span>6</span>制約事項・注意点</li>
+  </ol>
+  <div class="part">第2部　取扱手順書（操作の手順）</div>
+  <ol>
+    <li><span>7</span>はじめて使うとき（導入）</li>
+    <li><span>8</span>毎日の使い方</li>
+    <li><span>9</span>記録をやめる・再開する</li>
+    <li><span>10</span>記録ファイルを見る</li>
+    <li><span>11</span>スリープ・ロック・シャットダウンしたとき</li>
+    <li><span>12</span>使用をやめる（アンインストール）</li>
+    <li><span>13</span>困ったとき（Q&amp;A）</li>
+    <li><span>14</span>管理者向け：配布と回収の手順</li>
+  </ol>
+  <div class="part">付録</div>
+  <ol>
+    <li><span>A</span>種別（時系列の表）の一覧</li>
+    <li><span>B</span>保存場所の一覧</li>
+    <li><span>C</span>利用者への説明・同意の確認欄</li>
+  </ol>
+</section>
+
+<!-- ======================== 第1部 ======================== -->
+<section>
+  <div class="part-title">
+    <div class="p">PART 1</div>
+    <div class="t">第1部　使用書</div>
+    <div class="d">アプリの目的、記録する内容、出力されるファイルの仕様を説明します。</div>
+  </div>
+
+  <h2><span class="num">1</span>概要</h2>
+  <p>「操作記録」は、デスクトップに置いて使う Windows 用のアプリです。起動して記録を開始すると、PCの前面で使っているアプリやファイルを自動で記録し、1分ごとにデスクトップの Excel ファイルへ反映します。</p>
+  <table>
+    <tr><th style="width:46mm">できること</th><th>内容</th></tr>
+    <tr><td>開いていたファイルの記録</td><td>どのファイル（またはウィンドウ）を、何時から何時まで開いていたか</td></tr>
+    <tr><td>操作していた時間の記録</td><td>そのうち実際にキーボード・マウスで操作していた（アクティブだった）時間帯と合計</td></tr>
+    <tr><td>PCの状態の記録</td><td>スリープ・復帰、画面ロック・解除、蓋の開閉、シャットダウン・再起動・ログオフの時刻</td></tr>
+    <tr><td>Excel への出力</td><td>デスクトップに月ごとの Excel ファイルを作成し、日付ごとにシートを分けて記録</td></tr>
+  </table>
+  <p>アプリは EXE ファイル 1 つだけで動作し、インストール作業は不要です。動作中もタスクバーにはボタンを表示せず、画面右下の通知領域に小さなアイコンを表示するだけです。</p>
+  <div class="box note"><span class="label">ポイント</span>記録の開始時には必ず確認のメッセージが表示され、利用者が「OK」を選んだときだけ記録が始まります。記録中は通知領域にアイコンが表示されるので、記録されていることがいつでも分かります。</div>
+
+  <h2 style="margin-top:7mm"><span class="num">2</span>動作環境</h2>
+  <table>
+    <tr><th style="width:38mm">項目</th><th>内容</th></tr>
+    <tr><td>OS</td><td>Windows 10（バージョン 1903 以降）／ Windows 11</td></tr>
+    <tr><td>必要なソフト</td><td>.NET Framework 4.8（Windows に標準搭載のため追加インストールは不要）</td></tr>
+    <tr><td>権限</td><td>一般ユーザー権限で動作します（管理者権限は不要）</td></tr>
+    <tr><td>Excel</td><td>記録ファイルを開いて見るために使います。記録そのものには Excel は不要です</td></tr>
+    <tr><td>ネットワーク</td><td>使用しません（外部との通信は一切行いません）</td></tr>
+    <tr><td>動作の軽さ</td><td>メモリ約30MB、CPU 使用率は平均1%未満（開発時の検証環境での実測）</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">3</span>記録する内容・記録しない内容</h2>
+  <p>利用者のプライバシーに関わるため、記録する内容と記録しない内容を明確にしています。配布する場合は、この内容を事前に利用者へ説明してください（付録C の確認欄も利用できます）。</p>
+  <table>
+    <tr><th style="width:50%">記録する内容</th><th>記録しない内容</th></tr>
+    <tr>
+      <td>
+        <ul style="margin:0">
+          <li>使用したアプリの名前（例：Microsoft Excel）</li>
+          <li>ファイル名と、取得できる場合はフルパス（保存場所）</li>
+          <li>ウィンドウのタイトル（<strong>ブラウザで見ているページのタイトルを含む</strong>）</li>
+          <li>開いていた時刻・操作していた時刻</li>
+          <li>操作の有無による在席・離席の時間帯</li>
+          <li>スリープ・画面ロック・蓋の開閉・シャットダウン等の時刻</li>
+          <li>Windows のユーザー名、PC 名</li>
+        </ul>
+      </td>
+      <td>
+        <ul style="margin:0">
+          <li>キーボードで入力した内容（文字・パスワード等）</li>
+          <li>マウスの位置やクリックした場所</li>
+          <li>画面の内容（スクリーンショット）</li>
+          <li>ファイルの中身</li>
+          <li>ブラウザの URL・閲覧履歴（ページタイトルのみ記録）</li>
+          <li>外部への送信（記録はそのPCの中だけに保存）</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+  <div class="box warn"><span class="label">注意</span>ブラウザで私的なページを見た場合、そのページのタイトルが記録に残ります。業務時間中の利用を前提としてください。</div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>記録のしくみと用語</h2>
+  <table>
+    <tr><th style="width:36mm">用語</th><th>意味</th></tr>
+    <tr><td>開いていた時間</td><td>そのファイル（ウィンドウ）が初めて前面に出た時刻（Office は開かれたことを検知した時刻）から、閉じられたことを検知した時刻まで。閉じたかどうかは1分ごとに確認するため、<strong>終了時刻には最大1分の誤差</strong>があります。</td></tr>
+    <tr><td>アクティブ</td><td>そのウィンドウが前面にあり、かつ直近5分以内にキーボードまたはマウスの操作がある状態。</td></tr>
+    <tr><td>離席</td><td>記録中で、5分以上キーボード・マウスの操作がない状態。離席の開始時刻は「最後に操作した時刻」までさかのぼります。</td></tr>
+    <tr><td>短い切り替え</td><td>5秒未満だけ前面になったウィンドウ（Alt+Tab で通り過ぎた場合など）は記録せず、直前の作業に含めます。</td></tr>
+    <tr><td>日付をまたぐ記録</td><td>0時で分割し、前日分は前日のシート、当日分は当日のシートに記録します。</td></tr>
+  </table>
+
+  <h3>ファイル名・保存場所を取得できるアプリ</h3>
+  <table>
+    <tr><th style="width:56mm">アプリ</th><th>記録される内容</th></tr>
+    <tr><td>Excel・Word・PowerPoint</td><td>ファイル名とフルパス（起動直後などはファイル名のみの場合あり。後でパスを補います）</td></tr>
+    <tr><td>エクスプローラー</td><td>開いているフォルダのパス</td></tr>
+    <tr><td>PDF ビューア（Acrobat 等）</td><td>ファイル名</td></tr>
+    <tr><td>メモ帳・VS Code・サクラエディタ</td><td>ファイル名（タイトルにパスが出る場合はパスも）</td></tr>
+    <tr><td>Chrome・Edge・Firefox</td><td>ページタイトル（PDF を開いている場合はファイル名）</td></tr>
+    <tr><td>上記以外のアプリ</td><td>アプリ名とウィンドウタイトル</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">5</span>出力される Excel ファイル</h2>
+  <table>
+    <tr><th style="width:32mm">項目</th><th>内容</th></tr>
+    <tr><td>保存場所</td><td>利用者のデスクトップ（OneDrive と同期しているデスクトップを含む）</td></tr>
+    <tr><td>ファイル名</td><td><code>操作記録_ユーザー名_年-月.xlsx</code>　例：<code>操作記録_yamada_2026-11.xlsx</code>（月ごとに1ファイル）</td></tr>
+    <tr><td>シート</td><td>日付ごとに1シート（シート名：<code>2026-11-28</code> の形式）。記録がない日のシートは作られません。開くと最新の日のシートが表示されます。</td></tr>
+    <tr><td>更新</td><td>記録中は1分ごとに自動で更新されます。</td></tr>
+    <tr><td>読み取り専用</td><td>誤って書き換えないよう、ファイルは読み取り専用です。Excel で開いたままでも更新は続き、<strong>開き直すと最新の内容</strong>が表示されます。</td></tr>
+  </table>
+
+  <h3>シートの内容（画面イメージ）</h3>
+  <div class="figure">
+    <table class="sheet">
+      <tr><td class="t1" colspan="7">操作記録　2026-11-28（土）</td></tr>
+      <tr><td class="info" colspan="7">ユーザー名：yamada　　PC名：PC-0123　　最終更新：2026/11/28 17:45:12</td></tr>
+      <tr class="blank"><td colspan="7"></td></tr>
+      <tr><td class="sec" colspan="7">■ファイル別</td></tr>
+      <tr class="hd"><th>開始</th><th>終了</th><th>開いていた時間</th><th>アクティブ合計</th><th>アプリ</th><th>ファイル名</th><th>場所（フルパス）</th></tr>
+      <tr><td>09:02:10</td><td>17:40:05</td><td>8:37:55</td><td>2:15:20</td><td>Microsoft Excel</td><td>見積.xlsx</td><td>C:\Users\yamada\Documents\見積.xlsx</td></tr>
+      <tr><td>10:30:00</td><td>11:45:12</td><td>1:15:12</td><td>0:58:40</td><td>Microsoft Word</td><td>議事録.docx</td><td>C:\Users\yamada\Documents\議事録.docx</td></tr>
+      <tr><td>09:10:31</td><td>（開いている）</td><td>8:34:41</td><td>0:40:02</td><td>Google Chrome</td><td>社内ポータル - Google Chrome</td><td></td></tr>
+      <tr class="blank"><td colspan="7"></td></tr>
+      <tr><td class="sec" colspan="7">■時系列</td></tr>
+      <tr class="hd"><th>開始</th><th>終了</th><th>時間</th><th>種別</th><th>アプリ</th><th>ファイル名／タイトル</th><th>場所（フルパス）</th></tr>
+      <tr><td>08:55:02</td><td>08:55:02</td><td></td><td>記録開始</td><td></td><td></td><td></td></tr>
+      <tr><td>09:02:10</td><td>09:40:00</td><td>0:37:50</td><td>アクティブ</td><td>Microsoft Excel</td><td>見積.xlsx</td><td>C:\Users\yamada\Documents\見積.xlsx</td></tr>
+      <tr><td>09:40:00</td><td>09:52:13</td><td>0:12:13</td><td>離席</td><td></td><td></td><td></td></tr>
+      <tr><td>11:58:30</td><td>11:58:30</td><td></td><td>蓋を閉じた</td><td></td><td></td><td></td></tr>
+      <tr><td>11:58:31</td><td>13:00:04</td><td>1:01:33</td><td>スリープ</td><td></td><td></td><td></td></tr>
+      <tr class="tabs"><td colspan="7"><span class="tab">2026-11-27</span><span class="tab on">2026-11-28</span></td></tr>
+    </table>
+    <div class="cap">図1　日付シートの例（上段：ファイル別、下段：時系列）。時系列の見出しにはフィルターが設定されています。</div>
+  </div>
+
+  <table>
+    <tr><th style="width:32mm">表</th><th>内容</th></tr>
+    <tr><td>ファイル別</td><td>1行＝1つのファイル（ウィンドウ）。開いていた時間と、そのうちのアクティブ合計。まだ開いているものは終了欄が「（開いている）」になります。閉じてから60秒以内に開き直した場合は1行にまとめます。</td></tr>
+    <tr><td>時系列</td><td>1行＝1つの区間。アクティブ・離席・スリープなどの区間を時刻順に並べます。種別の一覧は付録A を参照してください。</td></tr>
+  </table>
+  <div class="box note"><span class="label">ヒント</span>時刻・時間は Excel の時刻データなので、並べ替えや合計の計算ができます。0時で分割した区間の終了は「24:00:00」と表示されます。</div>
+</section>
+
+<section>
+  <h2><span class="num">6</span>制約事項・注意点</h2>
+  <table>
+    <tr><th style="width:38mm">項目</th><th>内容</th></tr>
+    <tr><td>離席の判定</td><td>動画の視聴や Web 会議で聞いているだけなど、操作しないまま作業している場合も、5分を超えると「離席」になります。</td></tr>
+    <tr><td>終了時刻の誤差</td><td>ファイルを閉じた時刻は1分ごとの確認で判定するため、最大1分の誤差があります。</td></tr>
+    <tr><td>タブの切り替え</td><td>ブラウザやエディタでタブを切り替えると、元のタブ（ページ）は「閉じた」とみなします。</td></tr>
+    <tr><td>フルパスが取れない場合</td><td>Office 以外のアプリはファイル名のみの場合があります。Office も起動直後や応答がないときはファイル名のみになり、後でパスを補います。</td></tr>
+    <tr><td>ストアアプリ</td><td>設定・電卓などはアプリ名が「Application Frame Host」等になる場合があります（タイトルは記録されます）。</td></tr>
+    <tr><td>状態の区別</td><td>スリープと休止状態、シャットダウンと再起動は Windows の仕組み上区別できないため、それぞれまとめて記録します。</td></tr>
+    <tr><td>記録の書き換え</td><td>読み取り専用は誤操作の防止が目的です。属性を外せば書き換えはできますが、次の更新（1分後）でアプリ内部の記録から作り直されます。</td></tr>
+    <tr><td>OneDrive</td><td>デスクトップが OneDrive と同期している場合、記録ファイルもクラウドに同期されます。同期中は一時的に書き込めないことがありますが、次の1分で再試行されます。</td></tr>
+    <tr><td>PCの時計</td><td>PCの時計を大きく変更した場合の補正は行いません。</td></tr>
+  </table>
+</section>
+
+<!-- ======================== 第2部 ======================== -->
+<section>
+  <div class="part-title">
+    <div class="p">PART 2</div>
+    <div class="t">第2部　取扱手順書</div>
+    <div class="d">導入から毎日の使い方、使用をやめるまでの手順を説明します。</div>
+  </div>
+
+  <h2><span class="num">7</span>はじめて使うとき（導入）</h2>
+  <ol class="steps">
+    <li><span class="st">Record.exe を入手する</span>
+      管理者から配布された <code>Record.exe</code> を受け取ります（GitHub のリリースページからもダウンロードできます：<code>https://github.com/oltotlo79-rgb/Record/releases</code>）。</li>
+    <li><span class="st">デスクトップに置く</span>
+      <code>Record.exe</code> を<strong>自分のデスクトップ</strong>に置きます。デスクトップ以外の場所から起動すると「操作記録はデスクトップに置いてから起動してください。」と表示され、起動しません。</li>
+    <li><span class="st">ダブルクリックして起動する</span>
+      初回は Windows の警告（SmartScreen）が出ることがあります。その場合は「詳細情報」→「実行」を選びます（詳しくは 13章 Q&amp;A を参照）。</li>
+    <li><span class="st">確認メッセージで「OK」を選ぶ</span>
+      下の確認が表示されます。内容を確認して <strong>OK</strong> を選ぶと記録が始まります。<strong>キャンセル</strong>を選ぶと記録せずに終了します。</li>
+  </ol>
+  <div class="figure">
+    <div class="dialog">
+      <div class="bar"><span>操作記録</span><span class="x">✕</span></div>
+      <div class="body">
+        <div class="qicon">?</div>
+        <div>操作記録を開始します。<br>このPCで開いたファイル・アプリと操作時間を記録し、デスクトップのExcelファイルに出力します。<br>（キーボードの入力内容や画面の内容は記録しません）<br><br>記録を開始しますか？</div>
+      </div>
+      <div class="foot"><span class="btn primary">OK</span><span class="btn">キャンセル</span></div>
+    </div>
+    <div class="cap">図2　開始確認のメッセージ</div>
+  </div>
+  <ol class="steps" style="counter-reset: step 4">
+    <li><span class="st">記録中のアイコンを確認する</span>
+      画面右下の通知領域に、赤い丸のアイコンが表示されます。タスクバーにはボタンは表示されません。アイコンが見えない場合は「^」（隠れているインジケーター）の中を確認してください。</li>
+  </ol>
+  <div class="box note"><span class="label">自動起動の登録</span>初めて起動したときに、Windows のスタートアップ（ログオン時に起動するアプリ）に自動で登録されます。管理者権限は不要です。次回からは PC を起動してログオンすると、同じ確認メッセージが自動で表示されます。</div>
+</section>
+
+<section>
+  <h2><span class="num">8</span>毎日の使い方</h2>
+  <ol class="steps">
+    <li><span class="st">PC を起動してログオンする</span>
+      自動で「操作記録を開始します。…」の確認が表示されます。</li>
+    <li><span class="st">「OK」を選ぶ</span>
+      記録が始まり、通知領域にアイコンが表示されます。あとは普段どおり作業するだけです。</li>
+    <li><span class="st">終業時は PC をシャットダウンする</span>
+      シャットダウンすると、その時刻で記録が確定します。特別な操作は不要です。</li>
+  </ol>
+
+  <h3>記録中の表示</h3>
+  <div class="figure">
+    <div class="tray">
+      <div class="taskbar">
+        <div class="tip">操作記録：記録中（開始 08:55）</div>
+        <span class="caret">^</span>
+        <svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="13" fill="#263248"/><circle cx="32" cy="32" r="18" fill="#eb4034"/></svg>
+        <span>あ</span>
+        <span class="clock">17:45<br>2026/11/28</span>
+      </div>
+      <div class="menu">
+        <div class="hl">記録を停止</div>
+        <div>記録ファイルを開く</div>
+      </div>
+    </div>
+    <div class="cap">図3　通知領域のアイコン（マウスを乗せると開始時刻を表示）と、右クリックメニュー</div>
+  </div>
+  <table>
+    <tr><th style="width:52mm">操作</th><th>内容</th></tr>
+    <tr><td>アイコンにマウスを乗せる</td><td>「操作記録：記録中（開始 08:55）」のように、記録中であることと開始時刻が表示されます。</td></tr>
+    <tr><td>右クリック →「記録を停止」</td><td>停止の確認が表示されます（9章）。</td></tr>
+    <tr><td>右クリック →「記録ファイルを開く」</td><td>今月の記録ファイルを Excel で開きます（10章）。</td></tr>
+  </table>
+
+  <h3>記録の流れ</h3>
+  <div class="flow">
+    <div class="n">PC起動<br>ログオン</div>
+    <div class="a"><b>→</b></div>
+    <div class="n">開始の確認</div>
+    <div class="a">OK<b>→</b></div>
+    <div class="n on">記録中</div>
+    <div class="a">停止OK／<br>シャットダウン<b>→</b></div>
+    <div class="n">記録終了</div>
+  </div>
+  <p style="font-size:9.4pt; color:#4b5563">開始の確認で「キャンセル」を選んだ場合や、記録を停止した場合でも、デスクトップの <code>Record.exe</code> をダブルクリックすれば、いつでも記録を始められます。</p>
+</section>
+
+<section>
+  <h2><span class="num">9</span>記録をやめる・再開する</h2>
+  <h3>記録をやめる</h3>
+  <ol class="steps">
+    <li><span class="st">デスクトップの Record.exe をダブルクリックする</span>
+      （または通知領域のアイコンを右クリック →「記録を停止」）</li>
+    <li><span class="st">「記録をやめますか？」で「OK」を選ぶ</span>
+      記録が確定し、通知領域のアイコンが消えます。<strong>キャンセル</strong>を選ぶと記録を続けます。</li>
+  </ol>
+  <div class="figure">
+    <div class="dialog" style="width:80mm">
+      <div class="bar"><span>操作記録</span><span class="x">✕</span></div>
+      <div class="body"><div class="qicon">?</div><div style="padding-top:1.5mm">記録をやめますか？</div></div>
+      <div class="foot"><span class="btn primary">OK</span><span class="btn">キャンセル</span></div>
+    </div>
+    <div class="cap">図4　停止確認のメッセージ</div>
+  </div>
+
+  <h3>記録を再開する</h3>
+  <ol class="steps">
+    <li><span class="st">デスクトップの Record.exe をダブルクリックする</span></li>
+    <li><span class="st">開始の確認で「OK」を選ぶ</span>
+      記録が再開されます。止めていた間は、時系列の表に「記録停止」として表示されます。</li>
+  </ol>
+  <div class="box note"><span class="label">補足</span>記録中に Record.exe をダブルクリックしても、アプリが2つ起動することはありません（停止の確認が表示されます）。</div>
+</section>
+
+<section>
+  <h2><span class="num">10</span>記録ファイルを見る</h2>
+  <ol class="steps">
+    <li><span class="st">記録ファイルを開く</span>
+      デスクトップの <code>操作記録_ユーザー名_年-月.xlsx</code> をダブルクリックするか、通知領域のアイコンを右クリック →「記録ファイルを開く」を選びます。</li>
+    <li><span class="st">日付のシートを選ぶ</span>
+      開くと最新の日のシートが表示されます。下部のシート見出しで日付を切り替えられます。</li>
+    <li><span class="st">最新の内容を見るときは開き直す</span>
+      ファイルは1分ごとに更新されますが、開いている Excel の画面は自動では変わりません。最新の記録を見るときは、いったん閉じて開き直してください。</li>
+  </ol>
+  <div class="box warn"><span class="label">注意</span>ファイルは読み取り専用で開きます。<strong>読み取り専用を解除して編集・上書き保存しないでください。</strong>編集モードで開いている間はアプリが書き込めず、閉じるまで反映が遅れます（記録自体はアプリ内部に保存されているため失われません）。集計などに使う場合は「名前を付けて保存」で別のファイルにしてから編集してください。</div>
+
+  <h2 style="margin-top:7mm"><span class="num">11</span>スリープ・ロック・シャットダウンしたとき</h2>
+  <table>
+    <tr><th style="width:40mm">したこと</th><th>記録のされ方</th><th style="width:30mm">利用者の操作</th></tr>
+    <tr><td>蓋を閉じる／スリープ</td><td>「蓋を閉じた」「スリープ」として記録。復帰後は確認なしで記録を続けます。</td><td>不要</td></tr>
+    <tr><td>画面ロック（Win+L）</td><td>ロック中は「画面ロック」として記録。解除後はそのまま記録を続けます。</td><td>不要</td></tr>
+    <tr><td>ユーザーの切り替え</td><td>切り替えている間は「ユーザー切替」として記録。</td><td>不要</td></tr>
+    <tr><td>シャットダウン・再起動</td><td>その時刻で記録を確定。次の記録開始までを「停止中（シャットダウン・再起動）」として記録。</td><td>次回起動時に開始の確認で OK</td></tr>
+    <tr><td>サインアウト（ログオフ）</td><td>次の記録開始までを「停止中（ログオフ）」として記録。</td><td>同上</td></tr>
+    <tr><td>電源が切れた・強制終了</td><td>最後に記録できた時刻（最大1分前）で確定し、次回起動時に「中断（推定）」として補います。</td><td>同上</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">12</span>使用をやめる（アンインストール）</h2>
+  <ol class="steps">
+    <li><span class="st">記録を停止する</span>
+      通知領域のアイコンを右クリック →「記録を停止」→ OK（アイコンが出ていなければ不要）。</li>
+    <li><span class="st">デスクトップの Record.exe を削除する</span>
+      これだけで、次回からは起動しなくなります。</li>
+    <li><span class="st">（必要な場合）アプリ内部の記録を削除する</span>
+      エクスプローラーのアドレス欄に <code>%LOCALAPPDATA%\Record</code> と入力して開き、フォルダごと削除します。</li>
+    <li><span class="st">（必要な場合）スタートアップの登録を無効にする</span>
+      EXE を削除すれば動作には影響しませんが、一覧から消したい場合は、タスクマネージャー →「スタートアップ アプリ」で「操作記録」（または「Record」）を右クリック →「無効化」を選びます。</li>
+  </ol>
+  <div class="box warn"><span class="label">注意</span>デスクトップの記録ファイル（<code>操作記録_….xlsx</code>）はアプリでは削除しません。必要に応じて保管・提出してから削除してください。</div>
+</section>
+
+<section>
+  <h2><span class="num">13</span>困ったとき（Q&amp;A）</h2>
+
+  <div class="qa"><div class="q">起動すると「WindowsによってPCが保護されました」と表示される。</div>
+    <div class="a">署名のないアプリに対する Windows の警告（SmartScreen）です。「詳細情報」→「実行」を選ぶと起動できます。あらかじめ <code>Record.exe</code> を右クリック →「プロパティ」→「全般」タブ下部の「許可する（ブロックの解除）」にチェックを入れて「OK」を押しておくと、警告は出なくなります。社内のルールに従ってください。</div></div>
+
+  <div class="qa"><div class="q">「操作記録はデスクトップに置いてから起動してください。」と表示される。</div>
+    <div class="a">Record.exe がデスクトップ以外（ダウンロードフォルダなど）にあります。自分のデスクトップに移動してから起動してください。</div></div>
+
+  <div class="qa"><div class="q">PC を起動しても開始の確認が表示されない。</div>
+    <div class="a">一度もデスクトップから起動していないか、Record.exe をデスクトップから移動・削除した可能性があります。デスクトップの Record.exe をダブルクリックして一度起動すると、自動起動が登録されます。タスクマネージャーの「スタートアップ アプリ」で「操作記録」（または「Record」）が無効になっていないかも確認してください。</div></div>
+
+  <div class="qa"><div class="q">通知領域にアイコンが見当たらない。</div>
+    <div class="a">画面右下の「^」をクリックすると、隠れているアイコンが表示されます。そこにもなければ記録は止まっています。Record.exe をダブルクリックして開始してください。</div></div>
+
+  <div class="qa"><div class="q">Excel を開いても新しい記録が表示されない。</div>
+    <div class="a">開いている Excel の画面は自動では更新されません。閉じて開き直してください。それでも古い場合は、読み取り専用を解除して編集モードで開いていないか確認してください（編集モードの間はアプリが書き込めません）。</div></div>
+
+  <div class="qa"><div class="q">作業していたのに「離席」になっている。</div>
+    <div class="a">5分以上キーボード・マウスを操作しないと「離席」になります。資料を読んでいるだけ、Web 会議を聞いているだけの時間も離席として記録されます（6章）。</div></div>
+
+  <div class="qa"><div class="q">「中断（推定）」とは何か。</div>
+    <div class="a">電源が切れた、アプリが強制終了したなど、正常に記録を終えられなかった時間です。最後に記録できた時刻から次に記録を始めるまでを、この種別で表示します。</div></div>
+
+  <div class="qa"><div class="q">ファイルを閉じた時刻が実際と少しずれている。</div>
+    <div class="a">閉じたかどうかは1分ごとに確認しているため、最大1分の誤差があります。</div></div>
+
+  <div class="qa"><div class="q">記録ファイルを誤って削除・移動してしまった。</div>
+    <div class="a">今月分のファイルは、記録中であれば次の更新（1分以内）でアプリ内部の記録からデスクトップに作り直されます。前月以前のファイルは作り直されないため、提出用には別の場所にコピーを保管してください。</div></div>
+
+  <div class="qa"><div class="q">問題が解決しない。</div>
+    <div class="a">表紙の「社内の問合せ先」に連絡してください。その際、<code>%LOCALAPPDATA%\Record\error.log</code> があれば添付すると原因の調査に役立ちます。</div></div>
+</section>
+
+<section>
+  <h2><span class="num">14</span>管理者向け：配布と回収の手順</h2>
+  <h3>配布の前に</h3>
+  <ol class="steps">
+    <li><span class="st">利用者に説明し、同意を得る</span>
+      3章「記録する内容・記録しない内容」を説明し、記録の目的・記録の扱い（誰が見るか、保管期間）を伝えます。付録C の確認欄を利用できます。</li>
+    <li><span class="st">配布方法を決める</span>
+      メールや Web からダウンロードした EXE は SmartScreen の警告が出やすいため、社内ファイルサーバー経由の配布や、コード署名証明書による署名を推奨します。</li>
+    <li><span class="st">ファイルが改変されていないか確認する</span>
+      リリースページに記載の SHA256 と一致するかを確認します（PowerShell：<code>Get-FileHash Record.exe</code>）。</li>
+  </ol>
+  <h3>配布する</h3>
+  <ol class="steps">
+    <li><span class="st">各利用者のデスクトップに Record.exe を置いてもらう</span>
+      共通デスクトップ（全ユーザー共通）には置かないでください。各ユーザー自身のデスクトップに置く必要があります。</li>
+    <li><span class="st">利用者自身に一度ダブルクリックして「OK」を選んでもらう</span>
+      このとき自動起動が登録されます（7章）。本書の第2部を利用者に配布してください。</li>
+  </ol>
+  <h3>記録を回収する</h3>
+  <ol class="steps">
+    <li><span class="st">月が替わったら前月のファイルを提出してもらう</span>
+      デスクトップの <code>操作記録_ユーザー名_年-月.xlsx</code>（前月分）を、社内の決められた方法で提出してもらいます。ファイル名にユーザー名と年月が入っているため、集めても区別できます。</li>
+    <li><span class="st">提出後の扱いを決めておく</span>
+      デスクトップのファイルは利用者が管理します。アプリ内部の記録（<code>%LOCALAPPDATA%\Record</code>）は13か月を過ぎると自動で削除されます。</li>
+  </ol>
+  <div class="box warn"><span class="label">注意</span>読み取り専用は誤操作の防止が目的で、改ざんを防ぐものではありません。本アプリの記録は、本人の同意のもとで作業実績を振り返るための補助資料として扱ってください。</div>
+</section>
+
+<!-- ======================== 付録 ======================== -->
+<section>
+  <h2><span class="num">A</span>種別（時系列の表）の一覧</h2>
+  <table>
+    <tr><th style="width:52mm">種別</th><th>意味</th></tr>
+    <tr><td>アクティブ</td><td>前面のファイル・アプリを操作していた時間</td></tr>
+    <tr><td>離席</td><td>5分以上操作がなかった時間</td></tr>
+    <tr><td>画面ロック</td><td>画面をロックしていた時間</td></tr>
+    <tr><td>ユーザー切替</td><td>別のユーザーに切り替えていた時間</td></tr>
+    <tr><td>スリープ</td><td>スリープ（休止状態を含む）していた時間</td></tr>
+    <tr><td>停止中（シャットダウン・再起動）</td><td>シャットダウン・再起動から次の記録開始まで</td></tr>
+    <tr><td>停止中（ログオフ）</td><td>サインアウトから次の記録開始まで</td></tr>
+    <tr><td>記録停止</td><td>利用者が記録を停止してから次の記録開始まで</td></tr>
+    <tr><td>中断（推定）</td><td>電源断・強制終了などで正常に終われなかった時間</td></tr>
+    <tr><td>記録開始</td><td>記録を開始した時刻（時点の記録）</td></tr>
+    <tr><td>蓋を閉じた／蓋を開いた</td><td>ノートPCの蓋を開閉した時刻（時点の記録）</td></tr>
+  </table>
+
+  <h2 style="margin-top:8mm"><span class="num">B</span>保存場所の一覧</h2>
+  <table>
+    <tr><th style="width:52mm">もの</th><th>場所</th></tr>
+    <tr><td>アプリ本体</td><td>各ユーザーのデスクトップ（<code>Record.exe</code>）</td></tr>
+    <tr><td>記録ファイル（Excel）</td><td>各ユーザーのデスクトップ（<code>操作記録_ユーザー名_年-月.xlsx</code>）</td></tr>
+    <tr><td>アプリ内部の記録</td><td><code>%LOCALAPPDATA%\Record\journal\</code>（日ごとのファイル。13か月で自動削除）</td></tr>
+    <tr><td>エラーの記録</td><td><code>%LOCALAPPDATA%\Record\error.log</code>（問題があったときのみ作成）</td></tr>
+    <tr><td>自動起動の登録</td><td>レジストリ <code>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run</code> の値「Record」</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">C</span>利用者への説明・同意の確認欄</h2>
+  <p>配布時に利用者へ説明した内容の確認に使用できます。必要に応じて印刷して使用してください。</p>
+  <table>
+    <tr><th class="c" style="width:14mm">確認</th><th>説明した内容</th></tr>
+    <tr><td class="c">□</td><td>アプリ名・ファイル名・保存場所・ウィンドウタイトル（ブラウザのページタイトルを含む）・操作の有無による時間帯・スリープ等の時刻が記録されること</td></tr>
+    <tr><td class="c">□</td><td>キーボードの入力内容・画面の内容・ファイルの中身・URL は記録されないこと、外部へ送信されないこと</td></tr>
+    <tr><td class="c">□</td><td>記録は開始の確認で「OK」を選んだときだけ行われ、記録中は通知領域にアイコンが表示されること</td></tr>
+    <tr><td class="c">□</td><td>いつでもデスクトップのアイコンのダブルクリックで記録を停止できること</td></tr>
+    <tr><td class="c">□</td><td>記録の利用目的：<span class="fill" style="min-width:110mm">&nbsp;</span></td></tr>
+    <tr><td class="c">□</td><td>記録を見る人・提出先：<span class="fill" style="min-width:104mm">&nbsp;</span></td></tr>
+    <tr><td class="c">□</td><td>記録の保管期間：<span class="fill" style="min-width:112mm">&nbsp;</span></td></tr>
+  </table>
+  <table class="sign">
+    <tr><th style="width:30mm">説明日</th><td></td><th style="width:30mm">説明者</th><td></td></tr>
+    <tr><th>利用者氏名</th><td></td><th>署名</th><td></td></tr>
+  </table>
+</section>
+
+</body>
+</html>

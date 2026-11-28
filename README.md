@@ -2,6 +2,8 @@
 
 デスクトップに置くと、そのPCで「どのファイル・アプリを何時から何時まで開いていたか」「実際に操作していた時間」「スリープ・画面ロック・シャットダウンの時刻」を記録し、デスクトップの Excel に日付ごとのシートで出力する Windows 用アプリです。
 
+- **使用書・取扱手順書（利用者・管理者向け PDF）: [docs/操作記録_使用書・取扱手順書.pdf](docs/操作記録_使用書・取扱手順書.pdf)**
+  （原稿は [docs/manual/manual.html](docs/manual/manual.html)。`docs\manual\build-pdf.ps1` で PDF を作り直せます）
 - 要件定義書: [docs/要件定義書.md](docs/要件定義書.md)
 - 実装計画: [docs/superpowers/plans/2026-11-28-record-app.md](docs/superpowers/plans/2026-11-28-record-app.md)
 
