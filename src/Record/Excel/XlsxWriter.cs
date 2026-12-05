@@ -44,20 +44,26 @@ namespace Record.Excel
         public static Cell Number(double value, CellStyle style = CellStyle.Default) => new Cell(null, value, style);
     }
 
-    /// <summary>生成済みのシート。</summary>
+    /// <summary>
+    /// 生成済みのシート。worksheet パーツは作成時に圧縮して持つ
+    /// （キャッシュした過去の日のシートは、書き出しのたびに圧縮し直さない。メモリも小さく済む）。
+    /// </summary>
     internal sealed class XlsxSheet
     {
         public XlsxSheet(string name, string xml, string filterRef)
         {
             Name = name;
-            Xml = xml;
+            Part = ZipPart.FromText(xml);
             FilterRef = filterRef;
         }
 
         public string Name { get; }
 
-        /// <summary>worksheet パーツの XML 全体。</summary>
-        public string Xml { get; }
+        /// <summary>worksheet パーツの XML 全体（圧縮から展開して返す）。</summary>
+        public string Xml => Part.ReadText();
+
+        /// <summary>圧縮済みの worksheet パーツ。</summary>
+        public ZipPart Part { get; }
 
         /// <summary>オートフィルターの範囲（例: $A$10:$G$20）。なければ null。</summary>
         public string FilterRef { get; }
@@ -243,33 +249,30 @@ namespace Record.Excel
         {
             if (sheets == null || sheets.Count == 0) throw new ArgumentException("シートが1枚以上必要です。", nameof(sheets));
 
-            using (var zip = new ZipArchive(output, ZipArchiveMode.Create, true))
+            var entries = new List<KeyValuePair<string, ZipPart>>(sheets.Count + 5)
             {
-                AddEntry(zip, "[Content_Types].xml", ContentTypes(sheets.Count));
-                AddEntry(zip, "_rels/.rels",
-                    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
-                    "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
-                    "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>" +
-                    "</Relationships>");
-                AddEntry(zip, "xl/workbook.xml", Workbook(sheets));
-                AddEntry(zip, "xl/_rels/workbook.xml.rels", WorkbookRels(sheets.Count));
-                AddEntry(zip, "xl/styles.xml", Styles);
-                for (var i = 0; i < sheets.Count; i++)
-                {
-                    AddEntry(zip, "xl/worksheets/sheet" + (i + 1) + ".xml", sheets[i].Xml);
-                }
+                Entry("[Content_Types].xml", ZipPart.FromText(ContentTypes(sheets.Count))),
+                Entry("_rels/.rels", RootRelsPart.Value),
+                Entry("xl/workbook.xml", ZipPart.FromText(Workbook(sheets))),
+                Entry("xl/_rels/workbook.xml.rels", ZipPart.FromText(WorkbookRels(sheets.Count))),
+                Entry("xl/styles.xml", StylesPart.Value),
+            };
+            for (var i = 0; i < sheets.Count; i++)
+            {
+                entries.Add(Entry("xl/worksheets/sheet" + (i + 1) + ".xml", sheets[i].Part));
             }
+            ZipPackage.Write(output, entries, DateTime.Now);
         }
 
-        private static void AddEntry(ZipArchive zip, string name, string content)
-        {
-            var entry = zip.CreateEntry(name, CompressionLevel.Fastest);
-            using (var s = entry.Open())
-            {
-                var bytes = Utf8.GetBytes(content);
-                s.Write(bytes, 0, bytes.Length);
-            }
-        }
+        private static KeyValuePair<string, ZipPart> Entry(string name, ZipPart part) => new KeyValuePair<string, ZipPart>(name, part);
+
+        private static readonly Lazy<ZipPart> RootRelsPart = new Lazy<ZipPart>(() => ZipPart.FromText(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
+            "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
+            "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>" +
+            "</Relationships>"));
+
+        private static readonly Lazy<ZipPart> StylesPart = new Lazy<ZipPart>(() => ZipPart.FromText(Styles));
 
         private static string ContentTypes(int sheetCount)
         {

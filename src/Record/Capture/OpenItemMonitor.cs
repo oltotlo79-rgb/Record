@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using Record.Core;
 using Record.Win32;
@@ -207,36 +206,29 @@ namespace Record.Capture
             return name;
         }
 
+        /// <summary>
+        /// 起動している Office アプリとそのプロセス ID。メインウィンドウのクラス名で探す
+        /// （全プロセスの一覧を毎分取得するより軽い。非表示のウィンドウも見つかる）。
+        /// </summary>
         private static Dictionary<OfficeApp, int> RunningOfficeProcesses()
         {
             var result = new Dictionary<OfficeApp, int>();
-            Process[] processes;
-            try
+            foreach (var kv in OfficeMainWindowClasses)
             {
-                processes = Process.GetProcesses();
-            }
-            catch (Exception)
-            {
-                return result;
-            }
-            foreach (var p in processes)
-            {
-                try
-                {
-                    var app = AppClassifier.OfficeAppOf(p.ProcessName);
-                    if (app != OfficeApp.None && !result.ContainsKey(app)) result[app] = p.Id;
-                }
-                catch (InvalidOperationException)
-                {
-                    // 終了済みのプロセス
-                }
-                finally
-                {
-                    p.Dispose();
-                }
+                var hwnd = NativeMethods.FindWindow(kv.Value, null);
+                if (hwnd == IntPtr.Zero) continue;
+                var pid = NativeMethods.GetWindowProcessId(hwnd);
+                if (pid != 0) result[kv.Key] = (int)pid;
             }
             return result;
         }
+
+        private static readonly KeyValuePair<OfficeApp, string>[] OfficeMainWindowClasses =
+        {
+            new KeyValuePair<OfficeApp, string>(OfficeApp.Excel, "XLMAIN"),
+            new KeyValuePair<OfficeApp, string>(OfficeApp.Word, "OpusApp"),
+            new KeyValuePair<OfficeApp, string>(OfficeApp.PowerPoint, "PPTFrameClass"),
+        };
 
         private sealed class Tracked
         {

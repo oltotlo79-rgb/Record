@@ -71,7 +71,7 @@ namespace Record.Excel
 
                 DeleteQuietly(tmp);
                 File.WriteAllBytes(tmp, bytes);
-                File.SetAttributes(tmp, FileAttributes.Hidden);
+                File.SetAttributes(tmp, FileAttributes.Hidden | FileAttributes.NotContentIndexed);
 
                 if (File.Exists(path))
                 {
@@ -152,11 +152,15 @@ namespace Record.Excel
             }
         }
 
+        /// <summary>
+        /// 読み取り専用・表示状態にする。あわせて Windows Search の「内容のインデックス」の対象から外す
+        /// （書き込みのたびに検索の索引づけが Excel の中身を読み直して CPU を使うため。ファイル名での検索はできる）。
+        /// </summary>
         private static void MakeReadOnlyVisible(string path)
         {
             var attrs = File.GetAttributes(path);
             attrs &= ~(FileAttributes.Hidden | FileAttributes.Temporary);
-            attrs |= FileAttributes.ReadOnly;
+            attrs |= FileAttributes.ReadOnly | FileAttributes.NotContentIndexed;
             File.SetAttributes(path, attrs);
         }
 

@@ -137,6 +137,8 @@ namespace Record.Tests
             Assert.True(ex.Write(path, new[] { sheet }));
             Assert.True((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0);
             Assert.True((File.GetAttributes(path) & FileAttributes.Hidden) == 0);
+            // 書き込みのたびに検索の索引づけが中身を読み直さないよう、内容のインデックスの対象外にする
+            Assert.True((File.GetAttributes(path) & FileAttributes.NotContentIndexed) != 0);
 
             Assert.True(ex.Write(path, new[] { sheet, sheet }.Select((s, i) => new XlsxSheet("S" + i, s.Xml, s.FilterRef)).ToList()));
             Assert.True((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0);

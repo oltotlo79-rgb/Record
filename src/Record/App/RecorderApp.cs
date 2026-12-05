@@ -44,6 +44,7 @@ namespace Record.App
         private ExportService export;
         private DateTime prunedMonth;
         private bool exportFailing;
+        private DateTime lastExcelWrite = DateTime.MinValue;
 
         public RecorderApp()
         {
@@ -250,8 +251,9 @@ namespace Record.App
             pipeline.Post(() =>
             {
                 var now = DateTime.Now;
+                // Excel の書き込みは5分ごとなので、開く前に最新の内容を書き出す
+                Export(now, true);
                 var path = export.CurrentMonthPath(now);
-                if (!File.Exists(path)) Export(now, true);
                 if (File.Exists(path))
                 {
                     ui.Post(_ => OpenFile(path), null);
@@ -336,8 +338,13 @@ namespace Record.App
                 prunedMonth = month;
             }
 
-            Export(now, true);
             journal.FlushToDisk();
+
+            var lastInput = now - TimeSpan.FromMilliseconds(NativeMethods.GetIdleMilliseconds());
+            if (ExportSchedule.ShouldWrite(now, lastExcelWrite, lastInput))
+            {
+                Export(now, true);
+            }
         }
 
         private void Export(DateTime now, bool includeCurrentMonth)
@@ -351,6 +358,7 @@ namespace Record.App
             else if (ok)
             {
                 exportFailing = false;
+                lastExcelWrite = now;
             }
         }
 
